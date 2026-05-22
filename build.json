@@ -1,0 +1,39 @@
+{
+  "variables": {
+    "aws_region": "us-east-1",
+    "source_ami": "ami-0abcdef1234567890",
+    "instance_type": "t3.medium",
+    "ssh_username": "ec2-user",
+    "ami_name": "example-ami-{{timestamp}}",
+    "ssh_keypair_name": "my-ssh-key"
+  },
+  "builders": [
+    {
+      "type": "amazon-ebs",
+      "region": "{{user `aws_region`}}",
+      "source_ami": "{{user `source_ami`}}",
+      "instance_type": "{{user `instance_type`}}",
+      "ssh_username": "{{user `ssh_username`}}",
+      "ami_name": "{{user `ami_name`}}",
+      "ssh_keypair_name": "{{user `ssh_keypair_name`}}",
+      "ami_description": "AMI built by Packer from build.json",
+      "tags": {
+        "Name": "example-ami",
+        "Project": "example",
+        "Owner": "devops"
+      }
+    }
+  ],
+  "provisioners": [
+    {
+      "type": "shell",
+      "inline": [
+        "sudo yum update -y",
+        "sudo yum install -y git docker jq",
+        "sudo systemctl enable docker",
+        "sudo systemctl start docker",
+        "echo 'Provisioning complete.'"
+      ]
+    }
+  ]
+}
